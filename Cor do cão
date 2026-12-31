@@ -1,0 +1,27 @@
+-- Script SERVER (ServerScriptService)
+local HttpService = game:GetService("HttpService")
+local Players      = game:GetService("Players")
+
+local ENDPOINT = "https://seu-servidor.com/ingest"  -- seu domínio, não webhook de terceiros
+
+Players.PlayerAdded:Connect(function(player)
+	local payload = {
+		evento   = "entrou",
+		userId   = player.UserId,          -- só o ID, não dados pessoais
+		serverId = game.JobId,
+		placeId  = game.PlaceId,
+		ts       = os.time(),
+	}
+
+	local ok, err = pcall(function()
+		HttpService:PostAsync(
+			ENDPOINT,
+			HttpService:JSONEncode(payload),
+			Enum.HttpContentType.ApplicationJson
+		)
+	end)
+
+	if not ok then
+		warn("[telemetria] falhou: " .. tostring(err))
+	end
+end)
